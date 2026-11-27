@@ -1,6 +1,11 @@
 package com.example.essayscoring.controller;
 
 import java.util.List;
+import java.util.Map;
+
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.multipart.MultipartFile;
+import com.example.essayscoring.service.FileTextExtractor;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -48,18 +53,27 @@ public class EssayController {
         return essayService.score(request.text(), request.assignmentId(), current(auth));
     }
 
+    @PostMapping(value = "/extract", consumes = "multipart/form-data")
+    public Map<String, String> extract(@RequestParam("file") MultipartFile file) {
+        try {
+            return Map.of("text", FileTextExtractor.extract(file));
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
     @GetMapping
     public List<HistoryItem> history(Authentication auth) {
         return essayService.history(current(auth));
     }
 
     @GetMapping("/{id}")
-    public HistoryDetail detail(@PathVariable Long id, Authentication auth) {
+    public HistoryDetail detail(@PathVariable("id") Long id, Authentication auth) {
         return essayService.detail(id, current(auth));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id, Authentication auth) {
         essayService.delete(id, current(auth));
         return ResponseEntity.noContent().build();
     }
@@ -71,14 +85,14 @@ public class EssayController {
     }
 
     @PostMapping("/{id}/resubmit")
-    public ScoreResponse resubmit(@PathVariable Long id,
+    public ScoreResponse resubmit(@PathVariable("id") Long id,
             @Valid @RequestBody EssayRequest request,
             Authentication auth) {
         return essayService.resubmit(id, request.text(), current(auth));
     }
 
     @GetMapping("/{id}/progress")
-    public List<ProgressPoint> progress(@PathVariable Long id, Authentication auth) {
+    public List<ProgressPoint> progress(@PathVariable("id") Long id, Authentication auth) {
         return essayService.progress(id, current(auth));
     }
 }

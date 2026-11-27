@@ -21,15 +21,17 @@ public class ModelClientService {
     private static final double APP_MAX = 10.0;
 
     // Body gửi sang model service (FastAPI) dùng trường "essay"
-    private record ModelRequest(String essay) {}
+    private record ModelRequest(String essay, String model) {}
 
     // Đúng format /predict của model-service: score (0-100), criteria (tên đầy đủ -> 0-10)
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record ModelResponse(double score, Map<String, Double> criteria) {}
 
     private final RestClient restClient;
+    private final ModelSettingsService settings;
 
-    public ModelClientService(@Value("${model.service.url}") String baseUrl) {
+    public ModelClientService(@Value("${model.service.url}") String baseUrl, ModelSettingsService settings) {
+        this.settings = settings;
         // Model chạy bằng CPU nên mỗi lần chấm mất vài giây, đặt timeout rộng
         SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
         factory.setConnectTimeout(10_000);   // 10 giây
@@ -46,7 +48,7 @@ public class ModelClientService {
         try {
             res = restClient.post()
                     .uri("/predict")
-                    .body(new ModelRequest(text))
+                    .body(new ModelRequest(text, settings.getActive()))
                     .retrieve()
                     .body(ModelResponse.class);
         } catch (RestClientException e) {

@@ -1,10 +1,43 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getAssignments } from "../api/assignmentApi";
+import { extractFileText } from "../api/essayApi";
+
+const ALLOWED_EXT = [".txt", ".pdf", ".docx"];
 
 export default function EssayInput({ onSubmit, loading }) {
   const [text, setText] = useState("");
   const [assignments, setAssignments] = useState([]);
   const [assignmentId, setAssignmentId] = useState("");
+  const [reading, setReading] = useState(false);
+  const [fileName, setFileName] = useState("");
+  const [fileError, setFileError] = useState("");
+  const fileRef = useRef(null);
+
+  const handleFile = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = ""; // cho phép chọn lại cùng một file
+    if (!file) return;
+
+    setFileError("");
+    const lower = file.name.toLowerCase();
+    if (!ALLOWED_EXT.some((ext) => lower.endsWith(ext))) {
+      setFileName("");
+      setFileError("Chỉ hỗ trợ file .docx, .pdf, .txt");
+      return;
+    }
+
+    setReading(true);
+    try {
+      const { text: extracted } = await extractFileText(file);
+      setText(extracted);
+      setFileName(file.name);
+    } catch (err) {
+      setFileName("");
+      setFileError(err.message);
+    } finally {
+      setReading(false);
+    }
+  };
 
   useEffect(() => {
     getAssignments().then(setAssignments).catch(() => { });
@@ -57,6 +90,26 @@ export default function EssayInput({ onSubmit, loading }) {
         placeholder="Dán bài luận của bạn vào đây..."
         className="w-full rounded-lg border border-gray-300 p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
       />
+
+      <div className="flex flex-wrap items-center gap-3">
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".txt,.pdf,.docx"
+          onChange={handleFile}
+          className="hidden"
+        />
+        <button
+          type="button"
+          onClick={() => fileRef.current?.click()}
+          disabled={reading || loading}
+          className="rounded-lg border border-blue-600 px-4 py-2 text-blue-600 disabled:opacity-50"
+        >
+          {reading ? "Đang đọc file..." : "📎 Thêm file (.docx, .pdf, .txt)"}
+        </button>
+        {fileName && !fileError && <span className="text-sm text-gray-600">Đã nạp: {fileName}</span>}
+        {fileError && <span className="text-sm text-red-600">{fileError}</span>}
+      </div>
 
       <div className="flex items-center justify-between">
         <span className="text-sm text-gray-500">{wordCount} từ</span>

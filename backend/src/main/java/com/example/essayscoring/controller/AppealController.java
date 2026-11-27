@@ -41,7 +41,7 @@ public class AppealController {
     /** Gửi khiếu nại + yêu cầu chấm lại cho một bài luận. */
     @PostMapping("/essays/{essayId}/appeals")
     @ResponseStatus(HttpStatus.CREATED)
-    public AppealInfo create(@PathVariable Long essayId, @Valid @RequestBody AppealRequest req,
+    public AppealInfo create(@PathVariable("essayId") Long essayId, @Valid @RequestBody AppealRequest req,
                              Authentication auth) {
         return appealService.create(essayId, req.reason(), current(auth));
     }

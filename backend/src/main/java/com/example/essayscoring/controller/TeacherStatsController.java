@@ -24,7 +24,7 @@ public class TeacherStatsController {
     }
 
     @GetMapping("/api/teacher/assignments/{id}/stats")
-    public ClassStats classStats(@PathVariable Long id, Authentication auth) {
+    public ClassStats classStats(@PathVariable("id") Long id, Authentication auth) {
         User teacher = users.findByUsername(auth.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         return stats.classStats(id, teacher);

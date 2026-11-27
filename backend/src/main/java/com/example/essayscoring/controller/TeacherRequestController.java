@@ -58,12 +58,12 @@ public class TeacherRequestController {
     // ----- ADMIN (đường dẫn /api/admin/** đã yêu cầu ROLE_ADMIN trong SecurityConfig) -----
 
     @GetMapping("/admin/teacher-requests")
-    public List<TeacherRequestInfo> list(@RequestParam(required = false) TeacherRequestStatus status) {
+    public List<TeacherRequestInfo> list(@RequestParam(name = "status", required = false) TeacherRequestStatus status) {
         return service.list(status);
     }
 
     @PutMapping("/admin/teacher-requests/{id}/resolve")
-    public TeacherRequestInfo resolve(@PathVariable Long id, @Valid @RequestBody TeacherRequestDecision d,
+    public TeacherRequestInfo resolve(@PathVariable("id") Long id, @Valid @RequestBody TeacherRequestDecision d,
                                       Authentication auth) {
         return service.resolve(id, d, current(auth));
     }

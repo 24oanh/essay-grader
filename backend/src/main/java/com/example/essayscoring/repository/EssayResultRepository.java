@@ -24,4 +24,8 @@ public interface EssayResultRepository extends JpaRepository<EssayResult, Long> 
     void detachAssignment(@Param("assignment") Assignment assignment);
 
     List<EssayResult> findAllByAssignmentOrderByCreatedAtDescIdDesc(Assignment assignment);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("update EssayResult e set e.reviewer = null where e.reviewer = :user")
+    void clearReviewer(@Param("user") User user);
 }

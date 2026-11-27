@@ -26,7 +26,7 @@ public class TeacherReportController {
     }
 
     @GetMapping("/api/teacher/assignments/{id}/report/excel")
-    public ResponseEntity<byte[]> excel(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<byte[]> excel(@PathVariable("id") Long id, Authentication auth) {
         User teacher = users.findByUsername(auth.getName())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
         byte[] data = reports.classReport(id, teacher);

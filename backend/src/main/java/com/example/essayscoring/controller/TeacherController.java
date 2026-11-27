@@ -39,12 +39,12 @@ public class TeacherController {
 
     /** GET /api/teacher/essays?reviewed=false (reviewed không bắt buộc). */
     @GetMapping("/essays")
-    public List<TeacherEssayItem> list(@RequestParam(required = false) Boolean reviewed) {
+    public List<TeacherEssayItem> list(@RequestParam(name = "reviewed", required = false) Boolean reviewed) {
         return teacherService.list(reviewed);
     }
 
     @PutMapping("/essays/{id}/review")
-    public TeacherEssayItem review(@PathVariable Long id, @Valid @RequestBody TeacherReviewRequest req,
+    public TeacherEssayItem review(@PathVariable("id") Long id, @Valid @RequestBody TeacherReviewRequest req,
             Authentication auth) {
         return teacherService.review(id, req, current(auth));
     }

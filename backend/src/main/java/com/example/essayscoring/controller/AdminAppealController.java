@@ -41,12 +41,12 @@ public class AdminAppealController {
 
     /** GET /api/admin/appeals?status=PENDING (status không bắt buộc). */
     @GetMapping
-    public List<AppealInfo> list(@RequestParam(required = false) AppealStatus status) {
+    public List<AppealInfo> list(@RequestParam(name = "status", required = false) AppealStatus status) {
         return appealService.list(status);
     }
 
     @PutMapping("/{id}/resolve")
-    public AppealInfo resolve(@PathVariable Long id, @Valid @RequestBody ResolveAppealRequest req,
+    public AppealInfo resolve(@PathVariable("id") Long id, @Valid @RequestBody ResolveAppealRequest req,
                               Authentication auth) {
         return appealService.resolve(id, req, current(auth));
     }

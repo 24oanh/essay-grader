@@ -45,13 +45,13 @@ public class TeacherAssignmentController {
     }
 
     @PutMapping("/{id}")
-    public AssignmentResponse update(@PathVariable Long id, @Valid @RequestBody AssignmentRequest req,
+    public AssignmentResponse update(@PathVariable("id") Long id, @Valid @RequestBody AssignmentRequest req,
             Authentication auth) {
         return service.update(id, req, current(auth));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id, Authentication auth) {
+    public ResponseEntity<Void> delete(@PathVariable("id") Long id, Authentication auth) {
         service.delete(id, current(auth));
         return ResponseEntity.noContent().build();
     }
